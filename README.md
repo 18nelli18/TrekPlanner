@@ -13,6 +13,10 @@ L'application s'ouvre sur http://localhost:4173. Pour modifier le code avec rech
 
 Les randos sont enregistrées dans le navigateur, pour cette adresse. Pour garder une rando ailleurs ou la donner, voir « Partager ».
 
+## Première visite
+
+L'application s'ouvre sur « Mes randos ». À la première venue, une fenêtre propose la visite guidée : elle fait tracer une petite rando d'essai, qui n'est jamais enregistrée. Elle ne revient pas ensuite ; « Visite guidée », dans le menu de l'engrenage en haut de « Mes randos », la relance. Ce menu mène aussi au code source, au contact et aux sources des horaires. Les étapes sont dans `src/ui/Tour.tsx`.
+
 ## Publier
 
 Chaque envoi sur la branche `main` lance les tests, construit l'application et la met en ligne sur https://18nelli18.github.io/TrekPlanner/ (`.github/workflows/pages.yml`). Dans les réglages du dépôt, Pages doit avoir « GitHub Actions » comme source.

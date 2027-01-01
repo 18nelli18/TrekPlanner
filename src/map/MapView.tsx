@@ -82,6 +82,7 @@ export function MapView() {
   const focus = useStore((s) => s.focus)
   const listing = useStore((s) => s.listing)
   const glance = useStore((s) => s.glance)
+  const beacon = useStore((s) => s.beacon)
   const flight = useStore((s) => s.flight)
   const others = useOtherTrips()
   /** Nom de la rando survolée dans le menu. */
@@ -479,6 +480,23 @@ export function MapView() {
       ring.remove()
     }
   }, [pick])
+
+  /* Visite guidée : le repère à cliquer */
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !beacon) return
+    const el = document.createElement('button')
+    el.className = 'balise-visite'
+    el.setAttribute('aria-label', beacon.name)
+    el.addEventListener('click', (e) => {
+      e.stopPropagation()
+      beacon.act()
+    })
+    const marker = new Marker({ element: el }).setLngLat(beacon.at).addTo(map)
+    return () => {
+      marker.remove()
+    }
+  }, [beacon])
 
   /* Street View : le repère d'où l'on regarde, à glisser */
   useEffect(() => {

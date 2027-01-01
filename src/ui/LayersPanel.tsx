@@ -30,7 +30,8 @@ function Symbol({ id }: { id: string }) {
 }
 
 export function LayersPanel() {
-  const [open, setOpen] = useState(false)
+  const open = useStore((s) => s.layersOpen)
+  const setOpen = (layersOpen: boolean) => useStore.getState().set({ layersOpen })
   const layers = useStore((s) => s.layers)
   const status = useStore((s) => s.layerStatus)
   const setLayers = useStore((s) => s.setLayers)
@@ -77,7 +78,7 @@ export function LayersPanel() {
             {OVERLAYS.map((o) => {
               const on = layers.on[o.id]
               return (
-                <li key={o.id}>
+                <li key={o.id} data-calque={o.id}>
                   <label className="switch-row">
                     <span>
                       <b>{o.label}</b>

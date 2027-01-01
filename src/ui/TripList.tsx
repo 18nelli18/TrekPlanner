@@ -6,9 +6,6 @@ import { dayDate, megabytes, shortDate } from '../lib/format'
 import { OpenTrek } from './OpenTrek'
 import { cancelSave, canSave, removeSaved, routeOf, saveTrip, useOffline } from '../lib/offline'
 
-/** Transitous demande un code public et un moyen de contact sur le site. */
-const REPO = 'https://github.com/18nelli18/TrekPlanner'
-
 const nights = (n: number) => (n === 0 ? 'à la journée' : n === 1 ? '1 nuit' : `${n} nuits`)
 
 export function TripList({ onDone }: { onDone: () => void }) {
@@ -51,11 +48,6 @@ export function TripList({ onDone }: { onDone: () => void }) {
           {opens === false && canSave && " Ce navigateur garde les cartes, mais pas l'application : sans réseau, son serveur doit tourner sur cet ordinateur."}
         </p>
       )}
-      <p className="hint trips-about">
-        <a href={REPO} target="_blank" rel="noopener">Code source</a>
-        <a href={`${REPO}/issues`} target="_blank" rel="noopener">Contact</a>
-        <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Sources des horaires</a>
-      </p>
     </div>
   )
 }

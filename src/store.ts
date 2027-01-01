@@ -11,6 +11,7 @@ import { emptyTravel, reversedTravel } from './lib/travel'
 const TRIPS = 'trace.trips'
 const CURRENT = 'trace.current'
 const LAYERS = 'trace.layers'
+const TOUR = 'trace.visite'
 
 export type BaseMap = 'top25' | 'plan' | 'photo'
 export type OverlayId = 'refuges' | 'gares' | 'photos' | 'rue' | 'balises' | 'pentes' | 'bivouac'
@@ -69,6 +70,14 @@ interface State {
   /** Survol du tracé en 3D. */
   flight: boolean
   layers: LayerPrefs
+  /** Panneau des calques déplié. */
+  layersOpen: boolean
+  /** Accueil de la première venue, ou visite guidée en cours. */
+  tour: 'accueil' | 'visite' | null
+  /** Rando d'essai de la visite : jamais enregistrée ni montrée dans la liste. */
+  trial: string | null
+  /** Repère de la visite, à cliquer sur la carte. */
+  beacon: { at: LngLat; name: string; act: () => void } | null
   layerStatus: Partial<Record<OverlayId, string>>
   /** Demande de cadrage de la carte. */
   focus: { points: LngLat[]; n: number } | null
@@ -201,7 +210,8 @@ export const useStore = create<State>((set, get) => {
     past: [],
     future: [],
     legs: {},
-    listing: false,
+    // L'application s'ouvre sur la liste des randos.
+    listing: true,
     glance: null,
     activeDay: null,
     pick: null,
@@ -211,6 +221,10 @@ export const useStore = create<State>((set, get) => {
     voyage: null,
     flight: false,
     layers: { ...defaultLayers, ...saved, on: { ...defaultLayers.on, ...saved.on } },
+    layersOpen: false,
+    tour: trips.length || read(TOUR, false) ? null : 'accueil',
+    trial: null,
+    beacon: null,
     layerStatus: {},
     focus: null,
 
@@ -409,7 +423,8 @@ useStore.subscribe((s, prev) => {
   if (s.trip === prev.trip) return
   clearTimeout(timer)
   timer = setTimeout(() => {
-    const { trip, trips } = useStore.getState()
+    const { trip, trips, trial } = useStore.getState()
+    if (trip.id === trial) return
     const known = trips.some((t) => t.id === trip.id)
     if (!known && !trip.waypoints.length && trip.name === 'Nouvelle rando') return
     useStore.setState({ trips: known ? trips.map((t) => (t.id === trip.id ? trip : t)) : [trip, ...trips] })
@@ -421,4 +436,15 @@ export function start() {
   void loadSaved()
   const s = useStore.getState()
   s.loadTrip(s.trip)
+  s.overview()
+}
+
+/** L'accueil ne se montre qu'une fois, quelle que soit la réponse. */
+export function endWelcome(visit: boolean) {
+  useStore.setState({ tour: visit ? 'visite' : null })
+  try {
+    localStorage.setItem(TOUR, 'true')
+  } catch {
+    /* stockage bloqué */
+  }
 }

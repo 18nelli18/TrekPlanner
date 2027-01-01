@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '../store'
 import { useItinerary } from '../useItinerary'
 import { download, toGpx } from '../lib/gpx'
 import { fileName, hasTravel, toTrek } from '../lib/trek'
+import { useMenu } from './useMenu'
 
 /** Sur téléphone, le panneau de partage du système (messages, mail, AirDrop). Ailleurs, un fichier à envoyer soi-même. */
 async function send(name: string, content: string) {
@@ -22,26 +23,8 @@ async function send(name: string, content: string) {
 export function Share() {
   const trip = useStore((s) => s.trip)
   const itinerary = useItinerary()
-  const [open, setOpen] = useState(false)
+  const { box, open, setOpen } = useMenu()
   const [travel, setTravel] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      setOpen(false)
-      box.current?.querySelector('button')?.focus()
-    }
-    window.addEventListener('pointerdown', outside)
-    window.addEventListener('keydown', escape, true)
-    return () => {
-      window.removeEventListener('pointerdown', outside)
-      window.removeEventListener('keydown', escape, true)
-    }
-  }, [open])
 
   const then = (job: () => void) => () => {
     job()

@@ -13,6 +13,7 @@ import { openTrek } from './ui/OpenTrek'
 import { PlaceCard } from './ui/PlaceCard'
 import { StreetWindow } from './ui/StreetWindow'
 import { TravelWindow } from './ui/TravelWindow'
+import { Tour } from './ui/Tour'
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest('input, textarea, select')
 
@@ -98,6 +99,7 @@ export function App() {
         {!listing && <Profile />}
         <TravelWindow />
       </main>
+      <Tour />
     </div>
   )
 }

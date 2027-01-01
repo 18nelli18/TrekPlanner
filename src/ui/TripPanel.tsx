@@ -8,6 +8,7 @@ import { Carousel } from './Carousel'
 import { DayBlock } from './DayBlock'
 import { PaceEditor } from './PaceEditor'
 import { Reverse } from './Reverse'
+import { Settings } from './Settings'
 import { Share } from './Share'
 import { TravelBlock } from './TravelBlock'
 import { TripList } from './TripList'
@@ -107,6 +108,7 @@ export function TripPanel() {
         <header className="panel-bar">
           <h1>Mes randos</h1>
           <ThemeButton />
+          <Settings />
         </header>
         <TripList onDone={() => set({ listing: false })} />
       </aside>
