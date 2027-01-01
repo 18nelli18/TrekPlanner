@@ -27,7 +27,7 @@ export function toGpx(trip: Trip, itinerary: Itinerary): string {
     return `  <trk><name>${esc(`Jour ${d.index + 1} : ${label(d.start)} - ${label(d.end)}`)}</name>${desc}\n    <trkseg>\n${pts.join('\n')}\n    </trkseg>\n  </trk>`
   })
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Trace" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="TrekPlanner" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>${esc(trip.name)}</name></metadata>
 ${[...nights, ...tracks].join('\n')}
 </gpx>

@@ -178,7 +178,7 @@ function Welcome() {
   return (
     <Modal title="Bienvenue sur TrekPlanner" onCancel={() => endWelcome(false)}>
       <p>
-        Planifiez facilement vos randonnées en itinérance : visualisez les refuges, les transports en commun accessibles, la réglementation du bivouac
+        Planifiez facilement vos randonnées en itinérance : visualisez les refuges, les transports en commun accessibles, la réglementation du bivouac
         et plus encore, sur un seul et même site !
       </p>
       <div className="accueil-choix">

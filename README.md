@@ -1,4 +1,4 @@
-# Tracé
+# TrekPlanner
 
 Planificateur de randonnées de plusieurs jours, sur fond de carte IGN.
 

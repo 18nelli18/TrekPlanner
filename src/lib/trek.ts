@@ -133,7 +133,7 @@ export function fromTrek(content: string, id: () => string): { trip: Trip; legs:
     /* pas du JSON : même réponse que pour un JSON quelconque */
   }
   if (!isObject(file) || file.format !== FORMAT) throw new TrekError("Ce fichier n'est pas une fiche .trek.")
-  if (typeof file.version !== 'number' || file.version > VERSION) throw new TrekError('Cette fiche vient d\'une version plus récente de Tracé. Rechargez la page, puis réessayez.')
+  if (typeof file.version !== 'number' || file.version > VERSION) throw new TrekError('Cette fiche vient d\'une version plus récente de TrekPlanner. Rechargez la page, puis réessayez.')
   const t = object(file.trip)
   const travel: Partial<Record<Side, Travel>> = isObject(t.travel) ? { out: readTravel(t.travel.out, id), back: readTravel(t.travel.back, id) } : {}
   const trip: Trip = {
