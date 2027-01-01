@@ -35,6 +35,7 @@ Les trajets aller et retour ne partent pas dans la fiche, sauf si l'on coche la 
 Dans « Mes randos », la flèche à côté d'une rando la garde dans le navigateur : son tracé, les refuges de la zone et le Plan IGN autour (900 m de chaque côté au plus près, plus large en dézoomant). Compter une trentaine de Mo pour trois jours. Elle devient une coche, qui permet de la retirer. Si le tracé change ensuite, la flèche revient pour mettre à jour.
 
 - La TOP 25 n'est pas enregistrée : la licence des données SCAN de l'IGN l'interdit aux applications gratuites. Sans réseau, le Plan IGN téléchargé prend sa place.
+- Hors de France, le Plan IGN téléchargé perd presque tout son détail en zoomant. OpenTopoMap n'est pas enregistré : ses serveurs n'acceptent pas les téléchargements en masse.
 - La recherche, les nouveaux tracés, les photos, les fiches complètes des refuges et les horaires demandent toujours du réseau.
 - L'application elle-même s'ouvre sans réseau grâce à `dist/sw.js`. Les navigateurs ne l'acceptent que sur `localhost` ou à une adresse en https : pour s'en servir sur un téléphone, il faut donc mettre `dist/` en ligne chez un hébergeur en https.
 
@@ -99,6 +100,7 @@ Le calque réunit deux sources, car aucune n'est complète. Waymarked Trails (Op
 | Donnée | Service |
 | --- | --- |
 | Fonds de carte, altitudes, noms, pentes, recherche | IGN Géoplateforme |
+| Carte hors de France | OpenTopoMap, CC BY-SA, là où la TOP 25 et le Plan IGN s'arrêtent |
 | Itinéraires | BRouter (OpenStreetMap), IGN pour le tracé immédiat et en secours |
 | Refuges, cabanes, points d'eau | refuges.info, CC BY-SA |
 | Gares et arrêts | BD TOPO, Transitous (horaires publiés) et OpenStreetMap par Overpass, réunis |
@@ -111,7 +113,7 @@ Le calque réunit deux sources, car aucune n'est complète. Waymarked Trails (Op
 | Relief 3D | Mapterhorn |
 | Zones protégées | IGN Géoplateforme (données INPN) ; commune par geo.api.gouv.fr |
 
-Ces services sont publics et gratuits, donc parfois lents ou saturés. La couche TOP 25 passe par la clé publique de transition de l'IGN (`ign_scan_ws`, dans `src/map/style.ts`) : si l'IGN la retire, il faudra y mettre une clé personnelle, à demander sur cartes.gouv.fr.
+Ces services sont publics et gratuits, donc parfois lents ou saturés. La couche TOP 25 passe par la clé publique de transition de l'IGN (`ign_scan_ws`, dans `src/lib/tiles.ts`) : si l'IGN la retire, il faudra y mettre une clé personnelle, à demander sur cartes.gouv.fr.
 
 ## Licence
 

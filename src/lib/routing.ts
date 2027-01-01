@@ -6,6 +6,8 @@ import { fetchJson, queue, retry, wait } from './net'
 const STEP_M = 40
 /** Au-delà, un point est dit à l'écart du chemin. */
 const ASIDE_M = 60
+/** Hors de France, l'IGN part du chemin français le plus proche : au-delà de cet écart, sa réponse n'a plus de sens. */
+const ASTRAY_M = 1500
 const KEY = 'leg2:'
 /** Tronçons enregistrés avant que l'on distingue les bouts hors sentier. */
 const OLD_KEY = 'leg1:'
@@ -87,6 +89,7 @@ async function viaIgn(a: LngLat, b: LngLat): Promise<Leg> {
   const res = await ignQueue(() => fetchJson<{ geometry: { coordinates: LngLat[] } }>(url))
   const line = res.geometry.coordinates
   if (line.length < 2) throw new Error('vide')
+  if (distance(a, line[0]) > ASTRAY_M || distance(line[line.length - 1], b) > ASTRAY_M) throw new Error('hors du réseau IGN')
   return dress(line, a, b, 'ign')
 }
 

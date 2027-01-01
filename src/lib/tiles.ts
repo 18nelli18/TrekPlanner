@@ -45,6 +45,8 @@ export function wmts(layer: string, format: 'jpeg' | 'png', secured = false): st
 export const MAPS = 'trace-cartes'
 export const PLAN = wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'png')
 export const TOP25 = wmts('GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR', 'jpeg', true)
+/** Là où l'IGN s'arrête. Libre d'usage si on la cite et si on n'en télécharge pas en masse : jamais gardée hors ligne. */
+export const ABROAD = 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png'
 /** Adresse de la tuile « z/x/y » d'un fond. */
 export function tileUrl(layer: string, id: string): string {
   const [z, x, y] = id.split('/')

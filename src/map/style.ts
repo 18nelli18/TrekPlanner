@@ -8,6 +8,8 @@ const EMPTY = { type: 'FeatureCollection' as const, features: [] }
 
 const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`
 const IGN = link('https://www.ign.fr', 'IGN')
+/** Hors de France, OpenTopoMap prend la suite des deux cartes. */
+const MAP_CREDIT = `${IGN}, hors de France © ${link('https://opentopomap.org', 'OpenTopoMap')} (CC-BY-SA), SRTM`
 const raster = (tiles: string, minzoom: number, maxzoom: number, attribution: string) => ({
   type: 'raster' as const, tiles: [tiles], tileSize: 256, minzoom, maxzoom, attribution,
 })
@@ -57,8 +59,8 @@ export function spotlight(map: GlMap, id: string | null) {
 const style: StyleSpecification = {
   version: 8,
   sources: {
-    top25: raster(TOP25_TILES, 6, 16, IGN),
-    plan: raster(PLAN_TILES, 0, 18, IGN),
+    top25: raster(TOP25_TILES, 6, 16, MAP_CREDIT),
+    plan: raster(PLAN_TILES, 0, 18, MAP_CREDIT),
     photo: raster(wmts('ORTHOIMAGERY.ORTHOPHOTOS', 'jpeg'), 0, 19, IGN),
     pentes: raster(wmts('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN', 'png'), 0, 17, IGN),
     balises: raster(BALISES, 0, 17, link('https://hiking.waymarkedtrails.org', 'Waymarked Trails')),

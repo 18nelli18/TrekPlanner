@@ -43,7 +43,8 @@ function loadingBox(map: GlMap): Bbox {
 /** Charge les données des calques visibles à chaque déplacement de la carte. */
 export function useOverlays(mapRef: RefObject<GlMap | null>, ready: boolean, itinerary: Itinerary) {
   const layers = useStore((s) => s.layers)
-  const listing = useStore((s) => s.listing)
+  // Sans aucun tracé à laisser voir, le menu montre les mêmes points que le reste de l'application.
+  const listing = useStore((s) => s.listing && s.trips.some((t) => t.waypoints.length))
   const flight = useStore((s) => s.flight)
   const setStatus = useStore((s) => s.setStatus)
   const photoMarkers = useRef(new Map<string, { marker: Marker; side: Side }>())
