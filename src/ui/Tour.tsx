@@ -48,7 +48,7 @@ const STEPS: Step[] = [
   {
     title: 'Posez le départ',
     text: (t) => `${t ? 'Toucher' : 'Cliquer sur'} la carte y pose un point. Ici, la gare des Houches.`,
-    ask: (t) => `${click(t)} le cercle jaune`,
+    ask: (t) => `${click(t)} l'endroit indiqué`,
     show: () => '.map-area',
     hit: () => BEACON,
     enter: (s) => {
@@ -65,7 +65,7 @@ const STEPS: Step[] = [
       open
         ? "La fiche vient de refuges.info, avec le contact pour réserver. Y dormir termine la journée."
         : 'Les symboles bruns sont des refuges et des cabanes.',
-    ask: (t, open) => (open ? `${click(t)} « Dormir ici »` : `${click(t)} le refuge entouré en jaune`),
+    ask: (t, open) => (open ? `${click(t)} « Dormir ici »` : `${click(t)} le refuge indiqué`),
     show: (s) => (s.pick ? '.card' : '.map-area'),
     hit: (s) => (s.pick ? '.card .actions .primary' : BEACON),
     enter: (s) =>
@@ -79,7 +79,7 @@ const STEPS: Step[] = [
   {
     title: 'Ajoutez un deuxième jour',
     text: () => 'Le tracé suit les sentiers tout seul. Le prochain point commence le jour 2, à partir du refuge.',
-    ask: (t) => `${click(t)} le cercle jaune`,
+    ask: (t) => `${click(t)} l'endroit indiqué`,
     show: () => '.map-area',
     hit: () => BEACON,
     enter: (s) => aim(s, NEXT, 'La Flégère', () => s.addPoint(NEXT, { name: 'La Flégère' })),
@@ -216,13 +216,17 @@ interface Layout {
   /** Zone éclairée ; absente quand toute la carte l'est. */
   show: Box | null
   hit: Box | null
-  /** Ce qu'il faut cliquer, hors carte : le repère y fait déjà le cercle. */
-  ring: Box | null
+  /** Où se pose le doigt du curseur ; absent quand il n'y a rien à cliquer. */
+  tip: { left: number; top: number } | null
   card: { left: number; top: number }
 }
 
-const POINTER = 'M6 3.200v11.300l2.900-2.700 1.900 4.700 2.100-.9-1.900-4.500h4z'
-const EYE = 'M1.800 10S4.800 4.500 10 4.500 18.200 10 18.200 10 15.200 15.500 10 15.500 1.800 10 1.800 10zM10 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z'
+const HAND =
+  'M9 1.8a1.9 1.9 0 0 0-1.9 1.9v10.1l-2.3-2.2a1.8 1.8 0 0 0-2.6 2.5l5 6.3a5.5 5.5 0 0 0 4.3 2h3.6a5.5 5.5 0 0 0 5.5-5.5v-5.3a1.7 1.7 0 0 0-3.3-.5 1.7 1.7 0 0 0-3.2-.6 1.7 1.7 0 0 0-3.2-.6V3.7A1.9 1.9 0 0 0 9 1.8z'
+/** Sur un bouton, le doigt se pose sous le milieu, pour laisser lire le libellé. */
+const BELOW = 10
+/** Dans une ligne large, ce que le doigt vise : l'interrupteur d'un calque, le nom d'un jour. */
+const AIM = '[role=switch], .fluo'
 
 function Visit() {
   const touch = useNarrow()
@@ -263,11 +267,12 @@ function Visit() {
       const onMap = !!target?.matches('.map-area')
       const show = target && grow(seen(target), onMap ? 0 : 5)
       const hit = reach && grow(seen(reach), 4)
+      const spot = reach && grow(seen(reach.querySelector(AIM) ?? reach), 0)
       const box = card.current!.getBoundingClientRect()
       const next: Layout = {
         show: show && !onMap ? show : null,
         hit,
-        ring: step.ask && !onMap ? hit : null,
+        tip: step.ask && spot ? { left: spot.left + spot.width / 2, top: spot.top + spot.height / 2 + (onMap ? 0 : BELOW) } : null,
         // Sur la carte, la fiche suit le repère. Un téléphone n'a pas la place : elle va dessous, sur les fiches.
         card: beside(onMap && !touch && reach ? grow(seen(reach), 12) : show, box, { width: innerWidth, height: innerHeight }),
       }
@@ -327,7 +332,6 @@ function Visit() {
     <div className="visite">
       <div className="visite-garde" style={{ clipPath: outside(layout?.hit ?? null) }} onClick={() => setMissed(missed + 1)} />
       {layout?.show && <div className="visite-cadre" data-regarder={!step.ask || undefined} style={layout.show} />}
-      {layout?.ring && <div className="visite-anneau" style={layout.ring} />}
       <section
         ref={card} className="visite-fiche" role="dialog" aria-label="Visite guidée" aria-describedby="visite-texte visite-geste" tabIndex={-1}
         style={layout ? layout.card : { visibility: 'hidden' }}
@@ -336,7 +340,6 @@ function Visit() {
         <h2>{step.title}</h2>
         <p id="visite-texte">{step.text(touch, open)}</p>
         <p id="visite-geste" key={missed} className="visite-geste" data-faire={!!step.ask || undefined} data-rappel={missed > 0 || undefined}>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d={step.ask ? POINTER : EYE} /></svg>
           {step.ask ? step.ask(touch, open) : 'Regardez, puis « Suivant »'}
         </p>
         <footer>
@@ -344,6 +347,11 @@ function Visit() {
           {!step.ask && <button className="btn primary" onClick={() => setAt(at + 1)}>Suivant</button>}
         </footer>
       </section>
+      {layout?.tip && (
+        <div className="visite-curseur" style={layout.tip} aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d={HAND} /></svg>
+        </div>
+      )}
     </div>
   )
 }
