@@ -8,6 +8,7 @@ import { photosIn, type Photo } from '../lib/commons'
 import { zonesIn, type Zone } from '../lib/bivouac'
 import { labels, trailsIn, type Trail } from '../lib/sentiers'
 import type { Itinerary } from '../lib/itinerary'
+import { printedIn } from './violet'
 import { arrange, SHIFT, type Rect, type Side } from '../lib/placement'
 import type { Bbox } from '../lib/tiles'
 
@@ -18,6 +19,8 @@ const FAR: Partial<Record<OverlayId, string>> = { balises: 'GR et tours seulemen
 const POINTS: OverlayId[] = ['refuges', 'photos']
 /** De plus loin, et dans « Mes randos », on ne montre que les gares de train. */
 const STOPS_FROM = 9
+/** Lire le violet de la TOP 25 demande beaucoup de tuiles : on attend d'être assez près. */
+const PRINTED_FROM = 12.5
 /** Les simples arrêts de bus et les points d'eau n'apparaissent qu'à partir de ce zoom. */
 const MINOR_FROM = 12
 const onScreen = (n: number, noun: [string, string]) => (n ? `${n} ${noun[n > 1 ? 1 : 0]} à l'écran` : 'Rien dans la zone affichée')
@@ -135,7 +138,7 @@ export function useOverlays(mapRef: RefObject<GlMap | null>, ready: boolean, iti
       return placed.length
     }
 
-    async function refresh<T>(id: OverlayId, noun: [string, string], load: (onPart: (items: T[]) => void) => Promise<T[]>, draw: (items: T[]) => number, note?: string) {
+    async function refresh<T>(id: OverlayId, noun: [string, string], load: (onPart: (items: T[]) => void) => Promise<T[]>, draw: (items: T[]) => number, note?: string | ((n: number) => string | undefined)) {
       const mine = turn
       if (!layers.on[id]) return
       // Sans les trains, le calque des gares n'a rien à montrer de loin.
@@ -160,7 +163,7 @@ export function useOverlays(mapRef: RefObject<GlMap | null>, ready: boolean, iti
         })
         if (mine !== turn) return
         const n = draw(items)
-        setStatus(id, (n && note) || onScreen(n, noun))
+        setStatus(id, (typeof note === 'function' ? note(n) : n && note) || onScreen(n, noun))
       } catch {
         if (mine === turn) setStatus(id, partial ? `${partial} ${noun[partial > 1 ? 1 : 0]}, le reste n'a pas répondu` : 'Service injoignable, déplacez la carte pour réessayer')
       }
@@ -201,15 +204,27 @@ export function useOverlays(mapRef: RefObject<GlMap | null>, ready: boolean, iti
         return zones.length
       })
 
-      void refresh<Trail>('balises', ['sentier nommé', 'sentiers nommés'], (onPart) => trailsIn(box, onPart), (trails) => {
+      let nameless = false
+      void refresh<Trail>('balises', ['sentier nommé', 'sentiers nommés'], async (onPart) => {
+        // Les sentiers sans nom s'ajoutent aux autres ; s'ils ne viennent pas, les autres suffisent.
+        const parts: Trail[][] = [[], []]
+        const part = (k: number) => (trails: Trail[]) => {
+          parts[k] = trails
+          onPart(parts.flat())
+        }
+        const [named] = await Promise.allSettled([trailsIn(box, part(0)), map.getZoom() >= PRINTED_FROM ? printedIn(box, part(1)) : []])
+        if (named.status === 'rejected') throw named.reason
+        return parts.flat()
+      }, (trails) => {
         // Les noms sont entourés de retours à la ligne : on en cherche un sans tomber sur un autre qui le contient.
         draw('sentiers', [
           ...trails.map((t) => ({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: t.lines }, properties: { noms: `\n${t.names.join('\n')}\n` } })),
           ...labels(trails).map((l) => point(l.at, { nom: l.name })),
         ])
         const seen = trails.filter((t) => t.lines.some((l) => l.some(([lng, lat]) => inside({ lng, lat }))))
+        nameless = seen.length > 0
         return new Set(seen.flatMap((t) => t.names)).size
-      })
+      }, (n) => (!n && nameless ? "Sentiers sans nom à l'écran" : undefined))
 
       if (!layers.on.photos) photosFound.current = []
       place.current()

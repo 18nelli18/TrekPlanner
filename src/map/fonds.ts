@@ -14,7 +14,7 @@ const PLAN_HOLLOW = 14
 const kept = async (id: string) =>
   typeof caches === 'undefined' ? undefined : caches.match(tileUrl(PLAN, id), { cacheName: MAPS }).catch(() => undefined)
 
-const load = (url: string, signal?: AbortSignal, patience = PATIENCE): Promise<Response> =>
+export const load = (url: string, signal?: AbortSignal, patience = PATIENCE): Promise<Response> =>
   retry(async () => {
     const timeout = AbortSignal.timeout(patience)
     const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout })
@@ -22,7 +22,7 @@ const load = (url: string, signal?: AbortSignal, patience = PATIENCE): Promise<R
     return res
   })
 
-const missing = (e: unknown) => e instanceof HttpError && e.status === 404
+export const missing = (e: unknown) => e instanceof HttpError && e.status === 404
 
 /** OpenTopoMap tourne sur un petit serveur : peu de demandes à la fois. */
 const gently = queue(6)
@@ -34,7 +34,7 @@ function canvas(size = SIZE) {
   return ctx
 }
 
-const picture = async (res: Response) => createImageBitmap(await res.blob())
+export const picture = async (res: Response) => createImageBitmap(await res.blob())
 
 function pixels(image: ImageBitmap): ImageData {
   const ctx = canvas()

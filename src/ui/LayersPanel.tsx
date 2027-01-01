@@ -114,6 +114,7 @@ function TrailKey() {
         <li><i style={{ background: '#7e32c6' }} />Local</li>
       </ul>
       <p className="hint">Zoomez pour lire le nom des sentiers locaux. À la souris, survolez-en un : tout son parcours ressort.</p>
+      <p className="hint">Sans nom, le sentier vient de la carte TOP 25 : elle l'imprime en violet, mais la base de l'IGN ne le connaît pas.</p>
     </>
   )
 }

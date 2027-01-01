@@ -15,7 +15,7 @@ export interface Trail {
   lines: LngLat[][]
 }
 
-const MONTH = 30 * 86400e3
+export const MONTH = 30 * 86400e3
 /** À ce niveau, le réseau le plus dense tient sous la limite de 5 000 objets par requête. */
 const TILE = 11
 
@@ -83,19 +83,34 @@ export function labels(trails: Trail[]): { name: string; at: LngLat }[] {
   })
 }
 
-const loading = new Map<string, Promise<Trail[]>>()
-
-function tile(id: string, box: Bbox): Promise<Trail[]> {
-  let trails = loading.get(id)
-  if (!trails) {
-    trails = load(`sentiers:${id}`, box)
-    trails.catch(() => loading.delete(id))
-    loading.set(id, trails)
+/** Charge une zone carré par carré, une seule fois chacun. `onPart` donne les sentiers au fil de l'eau. */
+export function bySquare(level: number, load: (id: string, box: Bbox) => Promise<Trail[]>) {
+  const loading = new Map<string, Promise<Trail[]>>()
+  const square = (id: string, box: Bbox) => {
+    let trails = loading.get(id)
+    if (!trails) {
+      trails = load(id, box)
+      trails.catch(() => loading.delete(id))
+      loading.set(id, trails)
+    }
+    return trails
   }
-  return trails
+  return async (box: Bbox, onPart: (trails: Trail[]) => void): Promise<Trail[]> => {
+    const got: Trail[] = []
+    const results = await Promise.allSettled(
+      tilesFor(box, level).map((t) => square(t.id, t.bbox).then((trails) => {
+        got.push(...trails)
+        onPart(got)
+      })),
+    )
+    // Un carré en panne ne cache pas les autres ; si rien n'est venu, on le dit.
+    if (!got.length && results.some((r) => r.status === 'rejected')) throw new Error('injoignable')
+    return got
+  }
 }
 
-async function load(key: string, box: Bbox): Promise<Trail[]> {
+async function load(id: string, box: Bbox): Promise<Trail[]> {
+  const key = `sentiers:${id}`
   const saved = await kvGet<Trail[]>(key, MONTH)
   if (saved) return saved
   const pieces = await features<{ cpx_toponyme_itineraire_autre: string | null }, { coordinates: number[][] }>(
@@ -115,16 +130,5 @@ async function load(key: string, box: Bbox): Promise<Trail[]> {
   return trails
 }
 
-/** Sentiers de la zone. `onPart` les donne au fil de l'eau, carré par carré. */
-export async function trailsIn(box: Bbox, onPart: (trails: Trail[]) => void): Promise<Trail[]> {
-  const got: Trail[] = []
-  const results = await Promise.allSettled(
-    tilesFor(box, TILE).map((t) => tile(t.id, t.bbox).then((trails) => {
-      got.push(...trails)
-      onPart(got)
-    })),
-  )
-  // Un carré en panne ne cache pas les autres ; si rien n'est venu, on le dit.
-  if (!got.length && results.some((r) => r.status === 'rejected')) throw new Error('injoignable')
-  return got
-}
+/** Sentiers de la zone que la base de l'IGN donne comme balisés. */
+export const trailsIn = bySquare(TILE, load)

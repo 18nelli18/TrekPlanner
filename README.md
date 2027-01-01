@@ -89,10 +89,11 @@ Il n'existe pas de carte officielle du bivouac en France. L'application croise l
 
 ## Itinéraires balisés
 
-Le calque réunit deux sources, car aucune n'est complète. Waymarked Trails (OpenStreetMap) apporte les GR, les tours et l'étranger. La BD TOPO de l'IGN apporte les réseaux locaux des départements et des parcs, avec leurs noms, à partir du niveau de zoom 10.
+Le calque réunit trois sources, car aucune n'est complète. Waymarked Trails (OpenStreetMap) apporte les GR, les tours et l'étranger. La BD TOPO de l'IGN apporte les réseaux locaux des départements et des parcs, avec leurs noms, à partir du niveau de zoom 10. La carte TOP 25 elle-même apporte le reste, sans nom, à partir du niveau 12,5.
 
-- Un sentier absent des deux sources n'apparaît pas, et la présence d'un tracé ne garantit pas l'état du balisage sur place.
+- Un sentier absent des trois sources n'apparaît pas, et la présence d'un tracé ne garantit pas l'état du balisage sur place.
 - L'IGN est chargé par tronçons de chemin (`src/lib/sentiers.ts`) : certains départements livrent tout leur réseau en un seul objet.
+- La TOP 25 est une image : on y cherche les chemins de la BD TOPO qui passent sous un trait violet (`src/lib/violet.ts`). Un bout peut manquer, surtout en ville ou là où les deux tracés s'écartent, et un symbole violet peut parfois passer pour un sentier.
 - Waymarked Trails dessine en rouge les bouts entre deux poteaux. Ils sont repeints en violet, comme les autres sentiers locaux (`src/map/balises.ts`).
 
 ## Sources
